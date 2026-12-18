@@ -725,7 +725,11 @@ func (bv *BuildsView) startTriggerCmd() (tea.Cmd, bool) {
 	if len(builds) > 0 {
 		lastKnown = builds[0].Number
 	}
-	return bv.trigger.startTriggerFor(bv.nc, lastKnown), true
+	source := 0
+	if b, ok := bv.selectedBuild(); ok && !b.Queued && b.JobPath == bv.nc.JobPath() {
+		source = b.Number
+	}
+	return bv.trigger.startTriggerFor(bv.nc, lastKnown, source), true
 }
 
 // selectedJobPath returns the job path of the selected row, or "".

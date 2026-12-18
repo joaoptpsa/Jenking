@@ -158,7 +158,7 @@ func (af *ArtifactFileView) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "d":
 		return af, af.openDescribeSwap()
 	case "t":
-		return af, af.trigger.startTrigger(af.build.Number)
+		return af, af.trigger.startTrigger(af.build.Number, af.build.Number)
 	}
 	if af.binary {
 		return af, nil

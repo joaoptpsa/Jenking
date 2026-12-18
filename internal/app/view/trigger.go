@@ -2,21 +2,55 @@ package view
 
 import (
 	"context"
+	"slices"
+	"strings"
 
 	"github.com/Breina/Jenking/internal/domain/jmodel"
+	"github.com/Breina/Jenking/internal/tui/component"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-// fetchJobParams returns a tea.Cmd that fetches parameter definitions for a job.
-func fetchJobParams(client jmodel.JenkinsClient, nc NavigationContext) tea.Cmd {
+// fetchJobParams returns a tea.Cmd that fetches parameter definitions for a
+// job. When sourceBuild is set, each definition's default becomes the value
+// that build ran with, so triggering again keeps its arguments. A value the
+// form cannot show unchanged keeps the job default instead: passwords, which
+// Jenkins never exposes, a choice the job no longer offers, and text the
+// single-line field would cut or flatten. If the build's values cannot be
+// read, the form opens with the job defaults.
+func fetchJobParams(client jmodel.JenkinsClient, nc NavigationContext, sourceBuild int) tea.Cmd {
 	return func() tea.Msg {
-		params, err := client.GetJobParameters(context.Background(), nc.JobPath())
-		return JobParamsMsg{
-			NC:     nc,
-			Params: params,
-			Err:    err,
+		ctx := context.Background()
+		params, err := client.GetJobParameters(ctx, nc.JobPath())
+		if err != nil || sourceBuild == 0 || len(params) == 0 {
+			return JobParamsMsg{NC: nc, Params: params, Err: err}
 		}
+		values, err := client.GetBuildParameters(ctx, nc.JobPath(), sourceBuild)
+		if err != nil {
+			return JobParamsMsg{NC: nc, Params: params}
+		}
+		for i, p := range params {
+			value, ok := values[p.Name]
+			if !ok || !formShowsUnchanged(p, value) {
+				continue
+			}
+			params[i].Default = value
+		}
+		return JobParamsMsg{NC: nc, Params: params, SourceBuild: sourceBuild}
 	}
+}
+
+// formShowsUnchanged reports whether the parameter form can hold value for p
+// exactly as given, so submitting it reproduces the earlier build.
+func formShowsUnchanged(p jmodel.ParameterDefinition, value string) bool {
+	switch p.Type {
+	case jmodel.ParamTypePassword:
+		return false
+	case jmodel.ParamTypeChoice:
+		return slices.Contains(p.Choices, value)
+	case jmodel.ParamTypeString:
+		return len([]rune(value)) <= component.TextFieldCharLimit && !strings.ContainsAny(value, "\r\n")
+	}
+	return true
 }
 
 // triggerBuild returns a tea.Cmd that triggers a build with the given parameters.

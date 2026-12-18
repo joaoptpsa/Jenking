@@ -615,7 +615,7 @@ func (dv *DescribeView) handleDescribeTriggerReady(msg describeTriggerReadyMsg) 
 	if dv.script != "" {
 		return dv.trigger.startReplay(msg.latestBuild, dv.build.Number, dv.script)
 	}
-	return dv.trigger.startTrigger(msg.latestBuild)
+	return dv.trigger.startTrigger(msg.latestBuild, dv.build.Number)
 }
 
 func (dv *DescribeView) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {

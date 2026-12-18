@@ -824,7 +824,7 @@ func (jl *JobList) triggerSelectedJobUnderCursor() (tea.Cmd, bool) {
 	if selected.LastBuild != nil {
 		lastKnown = selected.LastBuild.Number
 	}
-	return jl.trigger.startTriggerFor(jl.jobNC(selected), lastKnown), true
+	return jl.trigger.startTriggerFor(jl.jobNC(selected), lastKnown, 0), true
 }
 
 // toggleFilter flips a filter flag and restores the cursor to the previously
