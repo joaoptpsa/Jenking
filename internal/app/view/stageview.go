@@ -1136,7 +1136,7 @@ func (sv *StageView) handleStageKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 			return SwapViewMsg{View: NewDescribeView(sv.theme, sv.client, sv.store, nc, build)}
 		}, true
 	case "t":
-		return sv, sv.trigger.startTrigger(sv.build.Number), true
+		return sv, sv.trigger.startTrigger(sv.build.Number, sv.build.Number), true
 	}
 	return sv, nil, false
 }

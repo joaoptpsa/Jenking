@@ -130,7 +130,10 @@ type InputDecisionResultMsg struct {
 type JobParamsMsg struct {
 	NC     NavigationContext
 	Params []jmodel.ParameterDefinition
-	Err    error
+	// SourceBuild is the build whose parameter values pre-fill the form, or 0
+	// to start from the job's defaults.
+	SourceBuild int
+	Err         error
 }
 
 // TriggerBuildResultMsg carries the outcome of a trigger operation.

@@ -273,7 +273,7 @@ func (sl *StageLogView) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "d":
 		return sl, sl.openDescribeSwap()
 	case "t":
-		return sl, sl.trigger.startTrigger(sl.build.Number)
+		return sl, sl.trigger.startTrigger(sl.build.Number, sl.build.Number)
 	case "c":
 		return sl, sl.lv.CopyLogCmd()
 	case "C":

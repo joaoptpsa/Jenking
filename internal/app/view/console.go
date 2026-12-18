@@ -241,7 +241,7 @@ func (cv *ConsoleView) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "d":
 		return cv, cv.openDescribeSwap()
 	case "t":
-		return cv, cv.trigger.startTrigger(cv.effectiveBuildNumber())
+		return cv, cv.trigger.startTrigger(cv.effectiveBuildNumber(), cv.effectiveBuildNumber())
 	case "c":
 		return cv, cv.lv.CopyLogCmd()
 	case "C":

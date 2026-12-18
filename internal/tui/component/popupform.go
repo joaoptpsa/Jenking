@@ -48,6 +48,9 @@ type PopupResult struct {
 	Custom string // populated when Status == PopupCustom
 }
 
+// TextFieldCharLimit is the longest value a text or password field holds.
+const TextFieldCharLimit = 512
+
 // StatusKind selects the styling of the optional status line.
 type StatusKind int
 
@@ -120,7 +123,7 @@ func newPopupField(t theme.Theme, def Field, contentW int) popupField {
 	default: // FieldText, FieldPassword
 		ti := textinput.New()
 		ti.Prompt = ""
-		ti.CharLimit = 512
+		ti.CharLimit = TextFieldCharLimit
 		ti.Width = textInputWidth(contentW)
 		ti.TextStyle = t.Popup.Normal
 		ti.PlaceholderStyle = t.Popup.Hint

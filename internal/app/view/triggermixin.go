@@ -59,17 +59,18 @@ func (tm *triggerMixin) setSize(w, h int) {
 
 // startTrigger returns a Cmd that fetches job parameters, recording lastKnown
 // as the build number to wait beyond when polling for the new triggered build.
-func (tm *triggerMixin) startTrigger(lastKnownBuild int) tea.Cmd {
+// sourceBuild, when non-zero, pre-fills the form with that build's parameters.
+func (tm *triggerMixin) startTrigger(lastKnownBuild, sourceBuild int) tea.Cmd {
 	tm.lastKnownBuild = lastKnownBuild
 	tm.replayScript = ""
-	return fetchJobParams(tm.client, tm.nc)
+	return fetchJobParams(tm.client, tm.nc, sourceBuild)
 }
 
 // startTriggerFor is like startTrigger but updates the target NC first. Use this
 // from list-style views where the target job depends on the current cursor row.
-func (tm *triggerMixin) startTriggerFor(nc NavigationContext, lastKnownBuild int) tea.Cmd {
+func (tm *triggerMixin) startTriggerFor(nc NavigationContext, lastKnownBuild, sourceBuild int) tea.Cmd {
 	tm.nc = nc
-	return tm.startTrigger(lastKnownBuild)
+	return tm.startTrigger(lastKnownBuild, sourceBuild)
 }
 
 // startScanFor opens a confirm dialog to scan a container (multibranch project
@@ -110,7 +111,11 @@ func (tm *triggerMixin) handleMsg(msg tea.Msg) (bool, tea.Cmd) {
 			tm.dialog.Open()
 			return true, nil
 		}
-		form := NewParamForm(tm.theme, msg.Params)
+		title := "Trigger Build"
+		if msg.SourceBuild > 0 {
+			title = fmt.Sprintf("Trigger Build (parameters of #%d)", msg.SourceBuild)
+		}
+		form := NewParamFormWithTitle(tm.theme, title, msg.Params)
 		if tm.maxHeight > 0 {
 			form.SetSize(tm.maxWidth, tm.maxHeight)
 		}
